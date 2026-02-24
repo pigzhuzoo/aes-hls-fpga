@@ -1,0 +1,42 @@
+# Build outputs
+build/
+_x/
+.Xil/
+*.xclbin
+*.xo
+*.ltx
+*.info
+*.link_summary
+*.compile_summary
+
+# HLS outputs
+aes_hls_project/
+*.log
+*.jou
+xcd.log
+xrc.log
+v++_*.backup.log
+
+# Runtime files
+device_trace_*.csv
+summary.csv
+xrt.run_summary
+emconfig.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test files
+test_endian
+test_hls_endian
+test_openssl
+
+# IP cache (optional)
+.ipcache/
