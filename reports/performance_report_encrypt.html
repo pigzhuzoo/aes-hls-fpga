@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>AES-256 FPGA vs OpenSSL 加密性能测试报告</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body { font-family: 'Segoe UI', Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+h1 { color: #333; text-align: center; margin-bottom: 30px; }
+h2 { color: #444; margin-top: 30px; }
+.container { max-width: 1400px; margin: 0 auto; }
+table { border-collapse: collapse; width: 100%; margin: 20px 0; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+th { background-color: #4CAF50; color: white; font-weight: bold; }
+tr:nth-child(even) { background-color: #f9f9f9; }
+tr:hover { background-color: #f1f1f1; }
+.chart-container { width: 100%; height: 400px; margin: 30px 0; background: white; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.summary-box { background: white; padding: 20px; margin: 20px 0; border-radius: 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.highlight { color: #4CAF50; font-weight: bold; }
+.openssl { color: #2196F3; font-weight: bold; }
+.speedup { color: #FF5722; font-weight: bold; }
+.winner { background-color: #c8e6c9; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>AES-256 FPGA vs OpenSSL EVP AES-NI 加密性能对比报告</h1>
+<div class="summary-box">
+<h2>测试环境</h2>
+<ul>
+<li>测试平台: Xilinx Alveo U200</li>
+<li>FPGA内核: aes256_encrypt</li>
+<li>CPU: 56 cores, OpenSSL with AES-NI</li>
+<li>测试时间: Mar 10 2026 10:41:07</li>
+</ul>
+</div>
+<h2>性能测试结果对比 - 内核执行时间</h2>
+<p>对比FPGA内核执行时间与OpenSSL执行时间（不含数据传输）</p>
+<table>
+<tr><th>数据大小</th><th>块数</th><th>FPGA内核(ms)</th><th>FPGA内核吞吐(GB/s)</th><th>OpenSSL(ms)</th><th>OpenSSL吞吐(GB/s)</th><th>加速比</th><th>胜出</th></tr>
+<tr><td>16KB</td><td>1024</td><td>0.038</td><td class="highlight">0.43</td><td>0.010</td><td class="openssl">1.62</td><td class="speedup">0.26x</td><td>OpenSSL</td></tr>
+<tr><td>64KB</td><td>4096</td><td>0.037</td><td class="highlight">1.76</td><td>0.023</td><td class="openssl">2.88</td><td class="speedup">0.61x</td><td>OpenSSL</td></tr>
+<tr class="winner"><td>256KB</td><td>16384</td><td>0.061</td><td class="highlight">4.27</td><td>0.089</td><td class="openssl">2.95</td><td class="speedup">1.45x</td><td>FPGA</td></tr>
+<tr class="winner"><td>1MB</td><td>65536</td><td>0.166</td><td class="highlight">6.33</td><td>0.354</td><td class="openssl">2.96</td><td class="speedup">2.14x</td><td>FPGA</td></tr>
+<tr class="winner"><td>4MB</td><td>262144</td><td>0.567</td><td class="highlight">7.40</td><td>2.037</td><td class="openssl">2.06</td><td class="speedup">3.59x</td><td>FPGA</td></tr>
+<tr class="winner"><td>16MB</td><td>1048576</td><td>1.998</td><td class="highlight">8.40</td><td>5.734</td><td class="openssl">2.93</td><td class="speedup">2.87x</td><td>FPGA</td></tr>
+</table>
+<h2>性能测试结果对比 - 总执行时间</h2>
+<p>对比FPGA总执行时间（含数据传输）与OpenSSL执行时间</p>
+<table>
+<tr><th>数据大小</th><th>块数</th><th>FPGA总时间(ms)</th><th>H2D(ms)</th><th>Kernel(ms)</th><th>D2H(ms)</th><th>OpenSSL(ms)</th><th>加速比</th><th>胜出</th></tr>
+<tr><td>16KB</td><td>1024</td><td>0.143</td><td>0.054</td><td>0.038</td><td>0.050</td><td>0.010</td><td class="speedup">0.07x</td><td>OpenSSL</td></tr>
+<tr><td>64KB</td><td>4096</td><td>0.159</td><td>0.062</td><td>0.037</td><td>0.060</td><td>0.023</td><td class="speedup">0.14x</td><td>OpenSSL</td></tr>
+<tr><td>256KB</td><td>16384</td><td>0.342</td><td>0.112</td><td>0.061</td><td>0.168</td><td>0.089</td><td class="speedup">0.26x</td><td>OpenSSL</td></tr>
+<tr><td>1MB</td><td>65536</td><td>1.148</td><td>0.385</td><td>0.166</td><td>0.597</td><td>0.354</td><td class="speedup">0.31x</td><td>OpenSSL</td></tr>
+<tr><td>4MB</td><td>262144</td><td>4.129</td><td>1.355</td><td>0.567</td><td>2.207</td><td>2.037</td><td class="speedup">0.49x</td><td>OpenSSL</td></tr>
+<tr><td>16MB</td><td>1048576</td><td>15.331</td><td>5.515</td><td>1.998</td><td>7.818</td><td>5.734</td><td class="speedup">0.37x</td><td>OpenSSL</td></tr>
+</table>
+<div class="chart-container"><canvas id="throughputChart"></canvas></div>
+<div class="chart-container"><canvas id="timeChart"></canvas></div>
+<div class="chart-container"><canvas id="speedupKernelChart"></canvas></div>
+<div class="chart-container"><canvas id="speedupTotalChart"></canvas></div>
+<div class="chart-container"><canvas id="transferTimeChart"></canvas></div>
+<script>
+const labels = ['16KB','64KB','256KB','1MB','4MB','16MB'];
+const fpgaThroughput = [0.43,1.76,4.27,6.33,7.40,8.40];
+const opensslThroughput = [1.62,2.88,2.95,2.96,2.06,2.93];
+const fpgaTime = [0.14,0.16,0.34,1.15,4.13,15.33];
+const opensslTime = [0.01,0.02,0.09,0.35,2.04,5.73];
+const speedupKernel = [0.26,0.61,1.45,2.14,3.59,2.87];
+const speedupTotal = [0.07,0.14,0.26,0.31,0.49,0.37];
+new Chart(document.getElementById('throughputChart'), {
+  type: 'bar',
+  data: { labels: labels, datasets: [
+    { label: 'FPGA 吞吐量 (GB/s)', data: fpgaThroughput, backgroundColor: 'rgba(76, 175, 80, 0.7)', borderColor: 'rgba(76, 175, 80, 1)', borderWidth: 1 },
+    { label: 'OpenSSL 吞吐量 (GB/s)', data: opensslThroughput, backgroundColor: 'rgba(33, 150, 243, 0.7)', borderColor: 'rgba(33, 150, 243, 1)', borderWidth: 1 }
+  ]},
+  options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'FPGA vs OpenSSL 吞吐量对比', font: { size: 16 } } }, scales: { y: { beginAtZero: true, title: { display: true, text: 'GB/s' } } } }
+});
+new Chart(document.getElementById('timeChart'), {
+  type: 'bar',
+  data: { labels: labels, datasets: [
+    { label: 'FPGA 总时间 (ms)', data: fpgaTime, backgroundColor: 'rgba(76, 175, 80, 0.7)', borderColor: 'rgba(76, 175, 80, 1)', borderWidth: 1 },
+    { label: 'OpenSSL 时间 (ms)', data: opensslTime, backgroundColor: 'rgba(33, 150, 243, 0.7)', borderColor: 'rgba(33, 150, 243, 1)', borderWidth: 1 }
+  ]},
+  options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'FPGA vs OpenSSL 执行时间对比', font: { size: 16 } } }, scales: { y: { beginAtZero: true, title: { display: true, text: 'ms' } } } }
+});
+new Chart(document.getElementById('speedupKernelChart'), {
+  type: 'bar',
+  data: { labels: labels, datasets: [{ label: '内核加速比 (OpenSSL / FPGA内核)', data: speedupKernel, backgroundColor: 'rgba(255, 87, 34, 0.7)', borderColor: 'rgba(255, 87, 34, 1)', borderWidth: 1 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: '内核执行加速比', font: { size: 16 } } }, scales: { y: { beginAtZero: true, title: { display: true, text: '倍' } } } }
+});
+new Chart(document.getElementById('speedupTotalChart'), {
+  type: 'bar',
+  data: { labels: labels, datasets: [{ label: '总时间加速比 (OpenSSL / FPGA总时间)', data: speedupTotal, backgroundColor: 'rgba(156, 39, 176, 0.7)', borderColor: 'rgba(156, 39, 176, 1)', borderWidth: 1 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: '总执行时间加速比', font: { size: 16 } } }, scales: { y: { beginAtZero: true, title: { display: true, text: '倍' } } } }
+});
+const h2dTime = [0.05,0.06,0.11,0.39,1.36,5.52];
+const d2hTime = [0.05,0.06,0.17,0.60,2.21,7.82];
+new Chart(document.getElementById('transferTimeChart'), {
+  type: 'bar',
+  data: { labels: labels, datasets: [
+    { label: 'H2D传输', data: h2dTime, backgroundColor: 'rgba(33, 150, 243, 0.7)', borderColor: 'rgba(33, 150, 243, 1)', borderWidth: 1 },
+    { label: 'D2H传输', data: d2hTime, backgroundColor: 'rgba(156, 39, 176, 0.7)', borderColor: 'rgba(156, 39, 176, 1)', borderWidth: 1 }
+  ]},
+  options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'FPGA数据传输时间分解', font: { size: 16 } } }, scales: { x: { stacked: false }, y: { beginAtZero: true, title: { display: true, text: 'ms' } } } }
+});
+</script>
+</div>
+</body>
+</html>
